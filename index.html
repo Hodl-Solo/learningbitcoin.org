@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>learningbitcoin.org — Understand Bitcoin from First Principles</title>
+  <meta name="description" content="A curated, hype-free library of the best free and foundational resources to understand what Bitcoin is, why it exists, and how it actually works." />
+
+  <!-- Minimal inline SVG Favicon (Bitcoin orange accent) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0C10'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F7931A' font-family='monospace' font-weight='700' font-size='20'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" />
+
+  <!-- Typography: Inter (Sans) & JetBrains Mono (Monospace) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Configuration for High-Contrast Obsidian & Bitcoin Orange Palette -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0C10',
+            surface: '#12161E',
+            surfaceHover: '#171C26',
+            borderDark: '#1F2937',
+            textPrimary: '#F3F4F6',
+            textMuted: '#9CA3AF',
+            btc: {
+              DEFAULT: '#F7931A',
+              hover: '#E07F0E',
+              subtle: 'rgba(247, 147, 26, 0.12)',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Prevent theme flash on initial load -->
+  <script>
+    (function () {
+      try {
+        const storedTheme = localStorage.getItem('lb-theme');
+        if (storedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        // Fallback to dark theme if localStorage is unavailable
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+
+<body class="bg-gray-50 text-gray-900 dark:bg-obsidian dark:text-textPrimary font-sans antialiased selection:bg-btc/25 selection:text-btc min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- 1. STICKY NAVIGATION BAR                                              -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-gray-50/90 dark:bg-obsidian/90 border-b border-gray-200 dark:border-borderDark transition-colors duration-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <!-- Brand Wordmark -->
+        <a href="#top" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-btc rounded-lg py-1">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-btc/15 border border-btc/30 text-btc font-mono font-semibold text-base group-hover:bg-btc group-hover:text-obsidian transition-colors duration-200" aria-hidden="true">
+            ₿
+          </span>
+          <span class="font-mono font-semibold tracking-tight text-sm sm:text-base text-gray-900 dark:text-textPrimary">
+            learningbitcoin<span class="text-btc">.org</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-textMuted">
+          <a href="#start-here" class="hover:text-gray-900 dark:hover:text-textPrimary transition-colors">Start Here</a>
+          <a href="#library" class="hover:text-gray-900 dark:hover:text-textPrimary transition-colors">Resource Library</a>
+          <a href="#principles" class="hover:text-gray-900 dark:hover:text-textPrimary transition-colors">Principles</a>
+        </nav>
+
+        <!-- Right Controls: Theme Toggle + Mobile Menu Button -->
+        <div class="flex items-center gap-2">
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle light and dark theme"
+            title="Toggle light/dark mode"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 dark:border-borderDark bg-white dark:bg-surface text-gray-600 dark:text-textMuted hover:text-gray-900 dark:hover:text-textPrimary hover:border-gray-300 dark:hover:border-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- Mobile Navigation Toggle -->
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 dark:border-borderDark bg-white dark:bg-surface text-gray-600 dark:text-textMuted hover:text-gray-900 dark:hover:text-textPrimary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc"
+          >
+            <svg id="menu-icon-open" class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <nav id="mobile-menu" aria-label="Mobile navigation" class="hidden md:hidden pb-4 pt-2 border-t border-gray-200 dark:border-borderDark">
+        <div class="flex flex-col space-y-1">
+          <a href="#start-here" class="mobile-nav-link px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-textMuted hover:bg-gray-100 dark:hover:bg-surface hover:text-gray-900 dark:hover:text-textPrimary transition-colors">Start Here</a>
+          <a href="#library" class="mobile-nav-link px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-textMuted hover:bg-gray-100 dark:hover:bg-surface hover:text-gray-900 dark:hover:text-textPrimary transition-colors">Resource Library</a>
+          <a href="#principles" class="mobile-nav-link px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-textMuted hover:bg-gray-100 dark:hover:bg-surface hover:text-gray-900 dark:hover:text-textPrimary transition-colors">Principles</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="flex-grow">
+
+    <!-- ===================================================================== -->
+    <!-- 2. HERO SECTION                                                       -->
+    <!-- ===================================================================== -->
+    <section class="relative overflow-hidden border-b border-gray-200 dark:border-borderDark">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
+        <div class="max-w-3xl">
+          <!-- Eyebrow Metadata Tag -->
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-surface border border-gray-200 dark:border-borderDark mb-8">
+            <span class="w-1.5 h-1.5 rounded-full bg-btc" aria-hidden="true"></span>
+            <span class="font-mono text-xs tracking-wider uppercase text-gray-600 dark:text-textMuted">
+              Curated Open Education · Zero Hype
+            </span>
+          </div>
+
+          <!-- Primary Headline -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 dark:text-textPrimary leading-[1.1] mb-6">
+            Cut through the noise.<br />
+            Understand Bitcoin from <span class="text-btc">first principles.</span>
+          </h1>
+
+          <!-- Concise Subheadline -->
+          <p class="text-lg sm:text-xl text-gray-600 dark:text-textMuted leading-relaxed mb-10 max-w-2xl">
+            A curated, hype-free library of the best free and foundational resources to understand what Bitcoin is, why it exists, and how it actually works. No price targets, no sponsorships—just signal.
+          </p>
+
+          <!-- Primary & Secondary CTA Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <a
+              href="#start-here"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-btc hover:bg-btc-hover text-obsidian font-semibold text-sm sm:text-base transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-btc dark:focus-visible:ring-offset-obsidian"
+            >
+              <span>Start the Learning Path</span>
+              <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </a>
+
+            <a
+              href="#library"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-white dark:bg-surface hover:bg-gray-100 dark:hover:bg-surfaceHover text-gray-900 dark:text-textPrimary border border-gray-300 dark:border-borderDark font-medium text-sm sm:text-base transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-btc dark:focus-visible:ring-offset-obsidian"
+            >
+              <span>Browse All Resources</span>
+              <span class="font-mono text-xs text-gray-500 dark:text-textMuted ml-1" id="hero-resource-count">(17)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. GUIDED LEARNING PATH ("START HERE" - 3 PROGRESSIVE STAGES)         -->
+    <!-- ===================================================================== -->
+    <section id="start-here" class="scroll-mt-20 py-20 sm:py-24 border-b border-gray-200 dark:border-borderDark">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="max-w-2xl mb-12">
+          <p class="font-mono text-xs uppercase tracking-widest text-btc mb-3">Start Here · Guided Path</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-textPrimary mb-3">
+            Three stages from curiosity to mastery
+          </h2>
+          <p class="text-base text-gray-600 dark:text-textMuted leading-relaxed">
+            New to Bitcoin? Follow these three progressive stages in order. Select any stage to filter the resource library below.
+          </p>
+        </div>
+
+        <!-- 3-Column Horizontal Step Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Stage 01 -->
+          <article class="group flex flex-col justify-between rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark hover:border-btc/60 dark:hover:border-btc/60 p-6 sm:p-7 transition-all duration-200">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="font-mono text-xs font-semibold tracking-wider text-btc bg-btc/10 border border-btc/20 px-2.5 py-1 rounded-md">
+                  01 / FOUNDATIONS
+                </span>
+                <span class="font-mono text-xs text-gray-500 dark:text-textMuted">Beginner</span>
+              </div>
+
+              <h3 class="text-xl font-semibold text-gray-900 dark:text-textPrimary mb-3">
+                Why Bitcoin Matters
+              </h3>
+              <p class="text-sm text-gray-600 dark:text-textMuted leading-relaxed mb-6">
+                Money, scarcity, inflation, and the problem of trust. Understand the history of monetary networks and why an open, fixed-supply protocol was invented.
+              </p>
+
+              <!-- Recommended Starters -->
+              <div class="border-t border-gray-100 dark:border-borderDark pt-4 mb-6">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-gray-500 dark:text-textMuted mb-2.5">Recommended Starters</p>
+                <ul class="space-y-2 text-sm">
+                  <li>
+                    <a href="https://youtu.be/YtFOxNbmD38" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>What's The Problem? (Joe Bryan)</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://vijayboyapati.medium.com/the-bullish-case-for-bitcoin-6ecc8bdecc1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>The Bullish Case for Bitcoin</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://21lessons.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>21 Lessons (Gigi)</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.lynalden.com/broken-money/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>Broken Money (Lyn Alden)</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-stage-filter="1"
+              class="stage-filter-btn w-full inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-gray-100 dark:bg-obsidian border border-gray-200 dark:border-borderDark hover:border-btc dark:hover:border-btc text-sm font-medium text-gray-900 dark:text-textPrimary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc"
+            >
+              <span>Filter Stage 01 Resources</span>
+              <span class="font-mono text-btc" aria-hidden="true">→</span>
+            </button>
+          </article>
+
+          <!-- Stage 02 -->
+          <article class="group flex flex-col justify-between rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark hover:border-btc/60 dark:hover:border-btc/60 p-6 sm:p-7 transition-all duration-200">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="font-mono text-xs font-semibold tracking-wider text-btc bg-btc/10 border border-btc/20 px-2.5 py-1 rounded-md">
+                  02 / MECHANICS
+                </span>
+                <span class="font-mono text-xs text-gray-500 dark:text-textMuted">Beginner–Int.</span>
+              </div>
+
+              <h3 class="text-xl font-semibold text-gray-900 dark:text-textPrimary mb-3">
+                How It Actually Works
+              </h3>
+              <p class="text-sm text-gray-600 dark:text-textMuted leading-relaxed mb-6">
+                Keys, transactions, proof-of-work, nodes, and self-custody. Demystify the cryptography and learn how to safely hold and verify your own bitcoin.
+              </p>
+
+              <!-- Recommended Starters -->
+              <div class="border-t border-gray-100 dark:border-borderDark pt-4 mb-6">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-gray-500 dark:text-textMuted mb-2.5">Recommended Starters</p>
+                <ul class="space-y-2 text-sm">
+                  <li>
+                    <a href="https://www.youtube.com/watch?v=bBC-nXj3Ng4" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>3Blue1Brown: How Bitcoin Works</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://learnmeabitcoin.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>Learn Me a Bitcoin</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://bitcoiner.guide/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>Bitcoiner.Guide</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-stage-filter="2"
+              class="stage-filter-btn w-full inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-gray-100 dark:bg-obsidian border border-gray-200 dark:border-borderDark hover:border-btc dark:hover:border-btc text-sm font-medium text-gray-900 dark:text-textPrimary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc"
+            >
+              <span>Filter Stage 02 Resources</span>
+              <span class="font-mono text-btc" aria-hidden="true">→</span>
+            </button>
+          </article>
+
+          <!-- Stage 03 -->
+          <article class="group flex flex-col justify-between rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark hover:border-btc/60 dark:hover:border-btc/60 p-6 sm:p-7 transition-all duration-200">
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <span class="font-mono text-xs font-semibold tracking-wider text-btc bg-btc/10 border border-btc/20 px-2.5 py-1 rounded-md">
+                  03 / ARCHITECTURE
+                </span>
+                <span class="font-mono text-xs text-gray-500 dark:text-textMuted">Technical</span>
+              </div>
+
+              <h3 class="text-xl font-semibold text-gray-900 dark:text-textPrimary mb-3">
+                Going Deeper
+              </h3>
+              <p class="text-sm text-gray-600 dark:text-textMuted leading-relaxed mb-6">
+                Running a full node, the Lightning Network, privacy practices, protocol trade-offs, and the underlying software architecture of Bitcoin.
+              </p>
+
+              <!-- Recommended Starters -->
+              <div class="border-t border-gray-100 dark:border-borderDark pt-4 mb-6">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-gray-500 dark:text-textMuted mb-2.5">Recommended Starters</p>
+                <ul class="space-y-2 text-sm">
+                  <li>
+                    <a href="https://github.com/bitcoinbook/bitcoinbook" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>Mastering Bitcoin (Open Book)</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.lopp.net/bitcoin-information.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>Jameson Lopp's Resources</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://stephanlivera.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-btc dark:hover:text-btc transition-colors">
+                      <span>Stephan Livera Podcast</span>
+                      <span class="text-xs opacity-60" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-stage-filter="3"
+              class="stage-filter-btn w-full inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-gray-100 dark:bg-obsidian border border-gray-200 dark:border-borderDark hover:border-btc dark:hover:border-btc text-sm font-medium text-gray-900 dark:text-textPrimary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc"
+            >
+              <span>Filter Stage 03 Resources</span>
+              <span class="font-mono text-btc" aria-hidden="true">→</span>
+            </button>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. INTERACTIVE RESOURCE LIBRARY                                       -->
+    <!-- ===================================================================== -->
+    <section id="library" class="scroll-mt-20 py-20 sm:py-24 border-b border-gray-200 dark:border-borderDark">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-btc mb-3">Resource Library</p>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-textPrimary">
+              High-signal Bitcoin education
+            </h2>
+          </div>
+          <p class="font-mono text-xs text-gray-500 dark:text-textMuted" id="results-count" aria-live="polite">
+            Showing 17 of 17 resources
+          </p>
+        </div>
+
+        <!-- Search & Filters Panel -->
+        <div class="rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark p-4 sm:p-6 mb-8 space-y-5">
+
+          <!-- Top Row: Live Search + Difficulty Selector -->
+          <div class="flex flex-col md:flex-row gap-3.5">
+            <!-- Search Input -->
+            <div class="relative flex-grow">
+              <label for="search-input" class="sr-only">Search resources by title, author, or topic</label>
+              <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 dark:text-textMuted">
+                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                id="search-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Search by title, author, or topic... (press /)"
+                class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-gray-50 dark:bg-obsidian border border-gray-200 dark:border-borderDark text-sm text-gray-900 dark:text-textPrimary placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-btc dark:focus:border-btc focus:ring-1 focus:ring-btc transition-colors"
+              />
+              <button
+                id="clear-search-btn"
+                type="button"
+                aria-label="Clear search query"
+                class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-700 dark:hover:text-textPrimary"
+              >
+                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Difficulty Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 shrink-0" role="group" aria-label="Filter by difficulty level">
+              <button type="button" data-difficulty="All Levels" class="difficulty-btn px-3 py-2.5 rounded-lg font-mono text-xs font-medium whitespace-nowrap border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">
+                All Levels
+              </button>
+              <button type="button" data-difficulty="Beginner" class="difficulty-btn px-3 py-2.5 rounded-lg font-mono text-xs font-medium whitespace-nowrap border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">
+                Beginner
+              </button>
+              <button type="button" data-difficulty="Intermediate" class="difficulty-btn px-3 py-2.5 rounded-lg font-mono text-xs font-medium whitespace-nowrap border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">
+                Intermediate
+              </button>
+              <button type="button" data-difficulty="Technical" class="difficulty-btn px-3 py-2.5 rounded-lg font-mono text-xs font-medium whitespace-nowrap border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">
+                Technical
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Category Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-gray-100 dark:border-borderDark" role="group" aria-label="Filter by category">
+            <button type="button" data-category="All" class="category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">All</button>
+            <button type="button" data-category="Beginner Guides" class="category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">Beginner Guides</button>
+            <button type="button" data-category="Books" class="category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">Books</button>
+            <button type="button" data-category="Videos" class="category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">Videos</button>
+            <button type="button" data-category="Podcasts" class="category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">Podcasts</button>
+            <button type="button" data-category="Technical" class="category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">Technical</button>
+            <button type="button" data-category="Practical & Tools" class="category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc">Practical &amp; Tools</button>
+          </div>
+
+          <!-- Active Stage Banner (shown only when a Guided Learning Path stage is active) -->
+          <div id="active-stage-banner" class="hidden items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-btc/10 border border-btc/30 text-xs">
+            <div class="flex items-center gap-2 text-gray-900 dark:text-textPrimary">
+              <span class="font-mono font-semibold text-btc" id="active-stage-label">Stage 01</span>
+              <span id="active-stage-desc" class="text-gray-700 dark:text-gray-300">Showing resources for Why Bitcoin Matters</span>
+            </div>
+            <button
+              id="clear-stage-btn"
+              type="button"
+              class="font-mono text-xs text-btc hover:underline whitespace-nowrap focus:outline-none"
+            >
+              Clear stage ×
+            </button>
+          </div>
+        </div>
+
+        <!-- Resource Cards Grid (Populated via Vanilla JS) -->
+        <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Cards rendered dynamically -->
+        </div>
+
+        <!-- Empty State (Shown when no resources match filters) -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark">
+          <p class="font-mono text-sm text-gray-500 dark:text-textMuted mb-2">No matching resources found.</p>
+          <p class="text-sm text-gray-600 dark:text-textMuted mb-6">Try adjusting your search term, category, or difficulty filter.</p>
+          <button
+            id="reset-filters-btn"
+            type="button"
+            class="px-4 py-2 rounded-lg bg-btc hover:bg-btc-hover text-obsidian font-semibold text-xs font-mono transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc"
+          >
+            Reset All Filters
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. "SIGNAL OVER NOISE" PRINCIPLES SECTION                             -->
+    <!-- ===================================================================== -->
+    <section id="principles" class="scroll-mt-20 py-20 sm:py-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12">
+          <p class="font-mono text-xs uppercase tracking-widest text-btc mb-3">Signal Over Noise</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-textPrimary mb-3">
+            The ethos behind this library
+          </h2>
+          <p class="text-base text-gray-600 dark:text-textMuted leading-relaxed">
+            Most information online about Bitcoin is distorted by marketing, speculation, and short-term hype. Every resource listed here is held to three simple standards.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Principle 1 -->
+          <div class="rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark p-6 sm:p-7">
+            <div class="font-mono text-xs text-btc mb-4">01 // NO HYPE</div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-textPrimary mb-2.5">
+              No price predictions or trading noise
+            </h3>
+            <p class="text-sm text-gray-600 dark:text-textMuted leading-relaxed">
+              You won't find technical chart analysis, leverage tutorials, or clickbait price calls here. Real conviction comes from understanding fundamentals, not chasing headlines.
+            </p>
+          </div>
+
+          <!-- Principle 2 -->
+          <div class="rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark p-6 sm:p-7">
+            <div class="font-mono text-xs text-btc mb-4">02 // FOCUS</div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-textPrimary mb-2.5">
+              Bitcoin-only clarity
+            </h3>
+            <p class="text-sm text-gray-600 dark:text-textMuted leading-relaxed">
+              Bitcoin is a singular monetary and technological discovery—distinct from the broader "crypto" casino. Keeping the scope strictly on Bitcoin eliminates distraction and confusion.
+            </p>
+          </div>
+
+          <!-- Principle 3 -->
+          <div class="rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark p-6 sm:p-7">
+            <div class="font-mono text-xs text-btc mb-4">03 // VERIFY</div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-textPrimary mb-2.5">
+              Strictly educational—verify, don't trust
+            </h3>
+            <p class="text-sm text-gray-600 dark:text-textMuted leading-relaxed">
+              This site sells nothing, takes no affiliate commissions, and runs no trackers. Use these resources to form your own independent understanding and verify everything yourself.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 6. CLEAN FOOTER                                                       -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-gray-200 dark:border-borderDark bg-white dark:bg-obsidian py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="font-mono text-btc font-bold text-sm" aria-hidden="true">₿</span>
+          <span class="font-mono font-semibold text-sm text-gray-900 dark:text-textPrimary">learningbitcoin.org</span>
+        </div>
+        <p class="text-xs text-gray-500 dark:text-textMuted">
+          Open, static, and ad-free. Hosted on GitHub Pages.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-5 text-xs font-mono">
+        <a
+          href="https://github.com/Hodl-Solo/learningbitcoin.org/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-gray-600 dark:text-textMuted hover:text-btc dark:hover:text-btc transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>Suggest a Resource (GitHub)</span>
+        </a>
+        <a href="#top" class="text-gray-500 dark:text-textMuted hover:text-gray-900 dark:hover:text-textPrimary transition-colors">
+          Back to top ↑
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- PURE VANILLA JAVASCRIPT (NO EXTERNAL DEPENDENCIES)                    -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * Curated high-signal Bitcoin educational resources.
+       * Each item supports multiple categories and a learning-path stage (1, 2, or 3).
+       */
+      const RESOURCES = [
+        {
+          title: "What's The Problem?",
+          author: 'Joe Bryan',
+          meta: '40 min video',
+          url: 'https://youtu.be/YtFOxNbmD38',
+          categories: ['Videos'],
+          difficulty: 'Beginner',
+          stage: 1,
+          description: 'An accessible, story-driven presentation using a divided island analogy to show how broken money drives rising costs, declining quality, and instability—and why Bitcoin is the fix.',
+        },
+        {
+          title: 'The Bitcoin Whitepaper',
+          author: 'Satoshi Nakamoto',
+          url: 'https://bitcoin.org/bitcoin.pdf',
+          categories: ['Technical', 'Beginner Guides'],
+          difficulty: 'Intermediate',
+          stage: 2,
+          description: 'The original 9-page paper that introduced Bitcoin to the world. Surprisingly readable and essential for understanding the double-spend problem and proof-of-work.',
+        },
+        {
+          title: 'Learn Me a Bitcoin',
+          author: 'Greg Walker',
+          url: 'https://learnmeabitcoin.com/',
+          categories: ['Technical', 'Beginner Guides'],
+          difficulty: 'Beginner',
+          stage: 2,
+          description: 'Visual, plain-English explanations of how Bitcoin works under the hood—from basic keys and transactions all the way to script and mining.',
+        },
+        {
+          title: '21 Lessons',
+          author: 'Gigi',
+          url: 'https://21lessons.com/',
+          categories: ['Beginner Guides'],
+          difficulty: 'Beginner',
+          stage: 1,
+          description: 'A collection of 21 concise, philosophical essays exploring what falling down the Bitcoin rabbit hole teaches about money, technology, and society.',
+        },
+        {
+          title: 'The Bullish Case for Bitcoin',
+          author: 'Vijay Boyapati',
+          url: 'https://vijayboyapati.medium.com/the-bullish-case-for-bitcoin-6ecc8bdecc1',
+          categories: ['Beginner Guides'],
+          difficulty: 'Beginner',
+          stage: 1,
+          description: 'One of the clearest essays ever written on the origins of money, the monetary properties that make a good store of value, and why Bitcoin competes with gold and fiat.',
+        },
+        {
+          title: 'Bitcoiner.Guide',
+          author: 'Bitcoin Q+A',
+          url: 'https://bitcoiner.guide/',
+          categories: ['Practical & Tools'],
+          difficulty: 'Beginner',
+          stage: 2,
+          description: 'Practical, step-by-step guides covering wallets, hardware signers, backups, privacy, and running your own node without relying on third parties.',
+        },
+        {
+          title: '3Blue1Brown: But how does bitcoin actually work?',
+          author: 'Grant Sanderson',
+          url: 'https://www.youtube.com/watch?v=bBC-nXj3Ng4',
+          categories: ['Videos'],
+          difficulty: 'Beginner',
+          stage: 2,
+          description: 'A masterclass 26-minute visual explanation of digital signatures, cryptographic hash functions, and how decentralized consensus works from scratch.',
+        },
+        {
+          title: 'BTC Sessions Self-Custody Tutorials',
+          author: 'Ben Perrin',
+          url: 'https://www.youtube.com/@BTCSessions',
+          categories: ['Videos'],
+          difficulty: 'Beginner',
+          stage: 2,
+          description: 'Clear, thorough video walkthroughs showing how to set up hardware wallets, verify software, manage UTXOs, and take true self-custody.',
+        },
+        {
+          title: 'Broken Money',
+          author: 'Lyn Alden',
+          url: 'https://www.lynalden.com/broken-money/',
+          categories: ['Books'],
+          difficulty: 'Intermediate',
+          stage: 1,
+          description: 'An accessible, deeply researched history of monetary technology—examining why our current financial system is structurally strained and how Bitcoin fits in.',
+        },
+        {
+          title: 'The Bitcoin Standard',
+          author: 'Saifedean Ammous',
+          url: 'https://saifedean.com/tbs',
+          categories: ['Books'],
+          difficulty: 'Beginner',
+          stage: 1,
+          description: 'The landmark book on sound money and Austrian economics, explaining the historical rise of hard money and why digital scarcity matters.',
+        },
+        {
+          title: 'Mastering Bitcoin',
+          author: 'Andreas Antonopoulos & David Harding',
+          url: 'https://github.com/bitcoinbook/bitcoinbook',
+          categories: ['Books', 'Technical'],
+          difficulty: 'Technical',
+          stage: 3,
+          description: 'The definitive open-source technical reference for developers and curious minds who want to understand Bitcoin’s protocol, transactions, and network architecture.',
+        },
+        {
+          title: 'Layered Money',
+          author: 'Nik Bhatia',
+          url: 'https://www.layeredmoney.com/',
+          categories: ['Books'],
+          difficulty: 'Intermediate',
+          stage: 1,
+          description: 'Explains how monetary systems have always evolved in layers—from gold and central banks to Bitcoin and the Lightning Network.',
+        },
+        {
+          title: 'Bitcoin Audible',
+          author: 'Guy Swann',
+          url: 'https://bitcoinaudible.com/',
+          categories: ['Podcasts'],
+          difficulty: 'Beginner',
+          stage: 1,
+          description: 'Audio readings and commentary of the best Bitcoin essays, articles, and research—ideal for absorbing foundational ideas while walking or commuting.',
+        },
+        {
+          title: 'Stephan Livera Podcast',
+          author: 'Stephan Livera',
+          url: 'https://stephanlivera.com/',
+          categories: ['Podcasts'],
+          difficulty: 'Intermediate',
+          stage: 3,
+          description: 'Long-form interviews with Bitcoin core developers, economists, and builders covering economics, self-custody, Lightning, and protocol evolution.',
+        },
+        {
+          title: 'Mempool.space',
+          author: 'Live Blockchain Visualizer',
+          url: 'https://mempool.space/',
+          categories: ['Practical & Tools'],
+          difficulty: 'Intermediate',
+          stage: 2,
+          description: 'An open-source, real-time explorer of the Bitcoin mempool, blocks, fee market, and Lightning Network—watch Bitcoin operate live.',
+        },
+        {
+          title: "Jameson Lopp's Bitcoin Resources",
+          author: 'Jameson Lopp',
+          url: 'https://www.lopp.net/bitcoin-information.html',
+          categories: ['Technical'],
+          difficulty: 'Technical',
+          stage: 3,
+          description: 'One of the oldest and most comprehensive directories of technical documentation, security best practices, developer tools, and node guides.',
+        },
+        {
+          title: 'Bitcoin for Everybody',
+          author: 'Saylor Academy',
+          url: 'https://learn.saylor.org/course/PRDV151',
+          categories: ['Beginner Guides'],
+          difficulty: 'Beginner',
+          stage: 1,
+          description: 'A free, structured, self-paced online course covering Bitcoin economics, philosophy, technology, and practical basics from the ground up.',
+        },
+      ];
+
+      const STAGE_META = {
+        1: { label: 'Stage 01', desc: 'Showing resources for: Why Bitcoin Matters' },
+        2: { label: 'Stage 02', desc: 'Showing resources for: How It Actually Works' },
+        3: { label: 'Stage 03', desc: 'Showing resources for: Going Deeper' },
+      };
+
+      // Application Filter State
+      const state = {
+        search: '',
+        category: 'All',
+        difficulty: 'All Levels',
+        stage: null, // null | 1 | 2 | 3
+      };
+
+      // DOM References
+      const resourceGrid = document.getElementById('resource-grid');
+      const emptyState = document.getElementById('empty-state');
+      const resultsCount = document.getElementById('results-count');
+      const heroResourceCount = document.getElementById('hero-resource-count');
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const categoryButtons = document.querySelectorAll('.category-btn');
+      const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+      const stageFilterButtons = document.querySelectorAll('.stage-filter-btn');
+      const activeStageBanner = document.getElementById('active-stage-banner');
+      const activeStageLabel = document.getElementById('active-stage-label');
+      const activeStageDesc = document.getElementById('active-stage-desc');
+      const clearStageBtn = document.getElementById('clear-stage-btn');
+      const resetFiltersBtn = document.getElementById('reset-filters-btn');
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuIconOpen = document.getElementById('menu-icon-open');
+      const menuIconClose = document.getElementById('menu-icon-close');
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+      /**
+       * Safely escape HTML characters when building card markup.
+       */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Return badge color classes tailored to resource difficulty.
+       */
+      function getDifficultyClasses(difficulty) {
+        switch (difficulty) {
+          case 'Beginner':
+            return 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20';
+          case 'Intermediate':
+            return 'text-amber-700 dark:text-btc bg-amber-50 dark:bg-btc/10 border-amber-200 dark:border-btc/25';
+          case 'Technical':
+            return 'text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border-sky-200 dark:border-sky-500/20';
+          default:
+            return 'text-gray-600 dark:text-textMuted bg-gray-100 dark:bg-obsidian border-gray-200 dark:border-borderDark';
+        }
+      }
+
+      /**
+       * Filter the RESOURCES array according to current search, category, difficulty, and stage.
+       */
+      function getFilteredResources() {
+        const query = state.search.trim().toLowerCase();
+
+        return RESOURCES.filter((item) => {
+          const matchesCategory =
+            state.category === 'All' || item.categories.includes(state.category);
+
+          const matchesDifficulty =
+            state.difficulty === 'All Levels' || item.difficulty === state.difficulty;
+
+          const matchesStage =
+            state.stage === null || item.stage === state.stage;
+
+          const matchesSearch =
+            query === '' ||
+            item.title.toLowerCase().includes(query) ||
+            item.author.toLowerCase().includes(query) ||
+            item.description.toLowerCase().includes(query) ||
+            item.categories.some((cat) => cat.toLowerCase().includes(query));
+
+          return matchesCategory && matchesDifficulty && matchesStage && matchesSearch;
+        });
+      }
+
+      /**
+       * Update visual active styles on category, difficulty, and stage controls.
+       */
+      function updateFilterUI() {
+        // Category pills
+        categoryButtons.forEach((btn) => {
+          const isActive = btn.dataset.category === state.category;
+          btn.setAttribute('aria-pressed', String(isActive));
+          if (isActive) {
+            btn.className =
+              'category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc bg-btc text-obsidian border-btc font-semibold';
+          } else {
+            btn.className =
+              'category-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc bg-gray-50 dark:bg-obsidian text-gray-600 dark:text-textMuted border-gray-200 dark:border-borderDark hover:border-gray-400 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-textPrimary';
+          }
+        });
+
+        // Difficulty buttons
+        difficultyButtons.forEach((btn) => {
+          const isActive = btn.dataset.difficulty === state.difficulty;
+          btn.setAttribute('aria-pressed', String(isActive));
+          if (isActive) {
+            btn.className =
+              'difficulty-btn px-3 py-2.5 rounded-lg font-mono text-xs font-medium whitespace-nowrap border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc bg-gray-900 dark:bg-textPrimary text-white dark:text-obsidian border-gray-900 dark:border-textPrimary';
+          } else {
+            btn.className =
+              'difficulty-btn px-3 py-2.5 rounded-lg font-mono text-xs font-medium whitespace-nowrap border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-btc bg-gray-50 dark:bg-obsidian text-gray-600 dark:text-textMuted border-gray-200 dark:border-borderDark hover:border-gray-400 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-textPrimary';
+          }
+        });
+
+        // Clear search button visibility
+        if (state.search.trim().length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+
+        // Active Stage Banner
+        if (state.stage !== null && STAGE_META[state.stage]) {
+          activeStageLabel.textContent = STAGE_META[state.stage].label;
+          activeStageDesc.textContent = STAGE_META[state.stage].desc;
+          activeStageBanner.classList.remove('hidden');
+          activeStageBanner.classList.add('flex');
+        } else {
+          activeStageBanner.classList.add('hidden');
+          activeStageBanner.classList.remove('flex');
+        }
+      }
+
+      /**
+       * Render filtered resource cards into the grid.
+       */
+      function renderResources() {
+        const filtered = getFilteredResources();
+
+        resultsCount.textContent = `Showing ${filtered.length} of ${RESOURCES.length} resources`;
+        if (heroResourceCount) {
+          heroResourceCount.textContent = `(${RESOURCES.length})`;
+        }
+
+        if (filtered.length === 0) {
+          resourceGrid.innerHTML = '';
+          resourceGrid.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        resourceGrid.classList.remove('hidden');
+
+        const cardsHTML = filtered
+          .map((item) => {
+            const categoryBadges = item.categories
+              .map(
+                (cat) =>
+                  `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-gray-100 dark:bg-obsidian border border-gray-200 dark:border-borderDark text-gray-600 dark:text-textMuted">${escapeHTML(cat)}</span>`
+              )
+              .join('');
+
+            const diffClass = getDifficultyClasses(item.difficulty);
+
+            return `
+              <a
+                href="${escapeHTML(item.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex flex-col justify-between rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-borderDark hover:border-btc/70 dark:hover:border-btc/70 hover:bg-gray-50/50 dark:hover:bg-surfaceHover p-6 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-btc"
+              >
+                <div>
+                  <!-- Metadata Badges Row -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${categoryBadges}
+                    </div>
+                    <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded border ${diffClass}">
+                      ${escapeHTML(item.difficulty)}
+                    </span>
+                  </div>
+
+                  <!-- Title & Author -->
+                  <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-textPrimary group-hover:text-btc transition-colors leading-snug mb-1">
+                    ${escapeHTML(item.title)}
+                  </h3>
+                  <p class="font-mono text-xs text-gray-500 dark:text-textMuted mb-3.5">
+                    by ${escapeHTML(item.author)}${item.meta ? ` · <span class="text-btc/90">${escapeHTML(item.meta)}</span>` : ''}
+                  </p>
+
+                  <!-- Description -->
+                  <p class="text-sm text-gray-600 dark:text-textMuted leading-relaxed mb-6">
+                    ${escapeHTML(item.description)}
+                  </p>
+                </div>
+
+                <!-- Card Footer Link Indicator -->
+                <div class="pt-4 border-t border-gray-100 dark:border-borderDark flex items-center justify-between text-xs font-mono">
+                  <span class="text-gray-500 dark:text-textMuted group-hover:text-gray-900 dark:group-hover:text-textPrimary transition-colors">
+                    Open resource
+                  </span>
+                  <svg class="w-4 h-4 text-gray-400 dark:text-textMuted group-hover:text-btc group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </div>
+              </a>
+            `;
+          })
+          .join('');
+
+        resourceGrid.innerHTML = cardsHTML;
+      }
+
+      /**
+       * Helper to refresh UI and grid together.
+       */
+      function updateAll() {
+        updateFilterUI();
+        renderResources();
+      }
+
+      /**
+       * Reset all filters to default.
+       */
+      function resetFilters() {
+        state.search = '';
+        state.category = 'All';
+        state.difficulty = 'All Levels';
+        state.stage = null;
+        searchInput.value = '';
+        updateAll();
+      }
+
+      // ---------------------------------------------------------------------
+      // Event Listeners: Search & Filters
+      // ---------------------------------------------------------------------
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        updateAll();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        searchInput.focus();
+        updateAll();
+      });
+
+      categoryButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.category;
+          state.stage = null; // Clear stage filter when user manually picks a category
+          updateAll();
+        });
+      });
+
+      difficultyButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.difficulty = btn.dataset.difficulty;
+          updateAll();
+        });
+      });
+
+      // Guided Learning Path stage buttons: filter library & scroll smoothly
+      stageFilterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const stageNum = parseInt(btn.dataset.stageFilter, 10);
+          if (!Number.isNaN(stageNum)) {
+            state.stage = stageNum;
+            state.category = 'All';
+            state.difficulty = 'All Levels';
+            state.search = '';
+            searchInput.value = '';
+            updateAll();
+
+            const librarySection = document.getElementById('library');
+            if (librarySection) {
+              librarySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+        });
+      });
+
+      clearStageBtn.addEventListener('click', () => {
+        state.stage = null;
+        updateAll();
+      });
+
+      resetFiltersBtn.addEventListener('click', resetFilters);
+
+      // Keyboard shortcut: press "/" to focus search, "Escape" to clear search when focused
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === '/' &&
+          document.activeElement !== searchInput &&
+          !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+        ) {
+          e.preventDefault();
+          searchInput.focus();
+        } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+          if (state.search !== '') {
+            state.search = '';
+            searchInput.value = '';
+            updateAll();
+          } else {
+            searchInput.blur();
+          }
+        }
+      });
+
+      // ---------------------------------------------------------------------
+      // Event Listener: Light / Dark Theme Toggle
+      // ---------------------------------------------------------------------
+      themeToggleBtn.addEventListener('click', () => {
+        const htmlEl = document.documentElement;
+        const isDark = htmlEl.classList.toggle('dark');
+        try {
+          localStorage.setItem('lb-theme', isDark ? 'dark' : 'light');
+        } catch (err) {
+          // Ignore storage errors in restricted browsing contexts
+        }
+      });
+
+      // ---------------------------------------------------------------------
+      // Event Listeners: Mobile Navigation Menu
+      // ---------------------------------------------------------------------
+      function toggleMobileMenu(forceClose) {
+        const isCurrentlyHidden = mobileMenu.classList.contains('hidden');
+        const shouldOpen = forceClose ? false : isCurrentlyHidden;
+
+        mobileMenu.classList.toggle('hidden', !shouldOpen);
+        menuIconOpen.classList.toggle('hidden', shouldOpen);
+        menuIconClose.classList.toggle('hidden', !shouldOpen);
+        mobileMenuToggle.setAttribute('aria-expanded', String(shouldOpen));
+      }
+
+      mobileMenuToggle.addEventListener('click', () => toggleMobileMenu(false));
+      mobileNavLinks.forEach((link) => {
+        link.addEventListener('click', () => toggleMobileMenu(true));
+      });
+
+      // Initial render
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
