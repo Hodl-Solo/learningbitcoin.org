@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found — learningbitcoin.org</title>
+  <meta name="description" content="This page could not be found. Return to learningbitcoin.org to browse the Bitcoin learning library." />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://learningbitcoin.org/404.html" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+
+  <script>
+    (function () {
+      try {
+        const storedTheme = localStorage.getItem('lb-theme');
+        if (storedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-obsidian dark:text-textPrimary font-sans antialiased selection:bg-btc/25 selection:text-btc min-h-screen flex flex-col transition-colors duration-200">
+  <header class="border-b border-gray-200 dark:border-borderDark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="/" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-btc rounded-lg py-1">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-btc/15 border border-btc/30 text-btc font-mono font-semibold text-base group-hover:bg-btc group-hover:text-obsidian transition-colors duration-200" aria-hidden="true">
+            ₿
+          </span>
+          <span class="font-mono font-semibold tracking-tight text-sm sm:text-base text-gray-900 dark:text-textPrimary">
+            learningbitcoin<span class="text-btc">.org</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow">
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+      <p class="font-mono text-xs uppercase tracking-widest text-btc mb-3">404</p>
+      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-textPrimary leading-[1.1] mb-6">
+        Page not found
+      </h1>
+      <p class="text-lg text-gray-600 dark:text-textMuted leading-relaxed mb-10 max-w-2xl">
+        That address is not part of this library. Head back to the homepage to start from first principles.
+      </p>
+      <a
+        href="/"
+        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-btc hover:bg-btc-hover text-obsidian font-semibold text-sm sm:text-base transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-btc dark:focus-visible:ring-offset-obsidian"
+      >
+        Back to learningbitcoin.org
+      </a>
+    </section>
+  </main>
+
+  <footer class="border-t border-gray-200 dark:border-borderDark bg-white dark:bg-obsidian py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 mb-1.5">
+        <span class="font-mono text-btc font-bold text-sm" aria-hidden="true">₿</span>
+        <span class="font-mono font-semibold text-sm text-gray-900 dark:text-textPrimary">learningbitcoin.org</span>
+      </div>
+      <p class="text-xs text-gray-500 dark:text-textMuted">
+        Open, static, and ad-free. Hosted on GitHub Pages.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
